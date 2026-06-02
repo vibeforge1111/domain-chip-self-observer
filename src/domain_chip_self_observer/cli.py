@@ -26,5 +26,7 @@ def main(argv: list[str] | None = None) -> int:
     else:
         result = process_handoff_payload(payload)
 
-    output_path.write_text(json.dumps(result, indent=2), encoding="utf-8")
+    tmp_path = output_path.with_suffix('.tmp')
+    tmp_path.write_text(json.dumps(result, indent=2), encoding="utf-8")
+    tmp_path.replace(output_path)
     return int(result.get("returncode") or 0)
