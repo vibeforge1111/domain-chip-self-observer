@@ -11,6 +11,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="domain-chip-self-observer")
     parser.add_argument("hook", choices=["packets"])
     parser.add_argument("--input", required=True)
+    parser.add_argument("--verbose", action="store_true", help="Enable verbose output")
     parser.add_argument("--output", required=True)
     args = parser.parse_args(argv)
 
