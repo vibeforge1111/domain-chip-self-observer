@@ -10,6 +10,7 @@ from .runtime import build_failure_output, process_handoff_payload
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="domain-chip-self-observer")
     parser.add_argument("hook", choices=["packets"])
+    parser.add_argument("--schema-version", action="store_true", help="Print the schema version and exit")
     parser.add_argument("--input", required=True)
     parser.add_argument("--output", required=True)
     args = parser.parse_args(argv)
