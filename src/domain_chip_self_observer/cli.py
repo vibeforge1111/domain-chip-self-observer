@@ -12,6 +12,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("hook", choices=["packets"])
     parser.add_argument("--input", required=True)
     parser.add_argument("--output", required=True)
+    parser.add_argument("--log-level", default="INFO", choices=["DEBUG", "INFO", "WARNING", "ERROR"],
+                        help="Logging level")
     args = parser.parse_args(argv)
 
     input_path = Path(args.input)
@@ -26,5 +28,7 @@ def main(argv: list[str] | None = None) -> int:
     else:
         result = process_handoff_payload(payload)
 
-    output_path.write_text(json.dumps(result, indent=2), encoding="utf-8")
+    tmp_path = output_path.with_suffix('.tmp')
+    tmp_path.write_text(json.dumps(result, indent=2), encoding="utf-8")
+    tmp_path.replace(output_path)
     return int(result.get("returncode") or 0)
