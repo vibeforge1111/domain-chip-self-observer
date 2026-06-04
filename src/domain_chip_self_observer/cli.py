@@ -12,6 +12,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("hook", choices=["packets"])
     parser.add_argument("--input", required=True)
     parser.add_argument("--output", required=True)
+    parser.add_argument("--format", choices=["text","json"], default="text", help="Output format (text or json)")
     args = parser.parse_args(argv)
 
     input_path = Path(args.input)
