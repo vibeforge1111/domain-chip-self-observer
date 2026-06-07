@@ -1,3 +1,4 @@
+import sys
 from __future__ import annotations
 
 import argparse
@@ -26,5 +27,9 @@ def main(argv: list[str] | None = None) -> int:
     else:
         result = process_handoff_payload(payload)
 
-    output_path.write_text(json.dumps(result, indent=2), encoding="utf-8")
+    try:
+        output_path.write_text(json.dumps(result, indent=2), encoding="utf-8")
+    except OSError as exc:
+        print(f"Error writing output to {output_path}: {exc}", file=sys.stderr)
+        sys.exit(1)
     return int(result.get("returncode") or 0)
