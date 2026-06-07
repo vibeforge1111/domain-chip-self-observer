@@ -182,6 +182,8 @@ def _validate_payload(payload: dict[str, Any]) -> tuple[dict[str, Any], dict[str
     packet_bundle = payload.get("packet_bundle")
     if not isinstance(packet_bundle, dict):
         raise HandoffValidationError("Input payload is missing a valid packet_bundle object.")
+    # Shallow-copy to avoid mutating the caller's original dict
+    packet_bundle = dict(packet_bundle)
     packets = packet_bundle.get("packets")
     if packets is None:
         packet_bundle["packets"] = []
