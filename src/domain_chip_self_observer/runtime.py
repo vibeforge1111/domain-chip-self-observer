@@ -30,7 +30,7 @@ SECRET_PATTERNS = [
     re.compile(r"\b(xox[baprs]-[A-Za-z0-9-]{12,})\b"),
     re.compile(r"\bBearer\s+[A-Za-z0-9._-]{12,}\b", re.IGNORECASE),
 ]
-WORD_PATTERN = re.compile(r"[a-z0-9_:-]+")
+WORD_PATTERN = re.compile(r"[a-zA-Z0-9_:-]+")
 
 
 class HandoffValidationError(ValueError):
