@@ -90,6 +90,7 @@ def process_handoff_payload(payload: dict[str, Any]) -> dict[str, Any]:
 
     raw_packets = packet_bundle.get("packets") or []
     normalized_packets, invalid_packet_count = _normalize_packets(raw_packets)
+    normalized_packets, duplicate_packet_count = _deduplicate_packets(normalized_packets)
     packet_kinds = sorted({packet.packet_kind for packet in normalized_packets})
 
     if not normalized_packets:
@@ -157,6 +158,7 @@ def process_handoff_payload(payload: dict[str, Any]) -> dict[str, Any]:
             "diagnosis_count": len(diagnoses),
             "repair_candidate_count": len(repair_candidates),
             "security_finding_count": len(security_findings),
+            "duplicate_packet_count": duplicate_packet_count,
         },
         "result": {
             "packet_count": len(normalized_packets),
@@ -231,6 +233,28 @@ def _normalize_packets(raw_packets: list[Any]) -> tuple[list[NormalizedPacket], 
             )
         )
     return normalized, invalid_count
+
+
+def _deduplicate_packets(
+    packets: list[NormalizedPacket],
+) -> tuple[list[NormalizedPacket], int]:
+    """Deduplicate packets by packet_id, keeping the first occurrence of each ID.
+
+    Duplicate packet_ids in the input silently caused data loss during clustering
+    because the ``by_id`` dict comprehension would overwrite the first packet with
+    the second.  This function makes the deduplication explicit and returns the
+    count so it can be reported in output metrics.
+    """
+    seen: set[str] = set()
+    deduplicated: list[NormalizedPacket] = []
+    duplicate_count = 0
+    for packet in packets:
+        if packet.packet_id in seen:
+            duplicate_count += 1
+            continue
+        seen.add(packet.packet_id)
+        deduplicated.append(packet)
+    return deduplicated, duplicate_count
 
 
 def _cluster_packets(packets: list[NormalizedPacket]) -> list[dict[str, Any]]:
