@@ -234,9 +234,20 @@ def _normalize_packets(raw_packets: list[Any]) -> tuple[list[NormalizedPacket], 
 
 
 def _cluster_packets(packets: list[NormalizedPacket]) -> list[dict[str, Any]]:
+    # Limit input size to prevent O(n²) algorithmic complexity DoS
+    MAX_PACKETS = 10_000
+    if len(packets) > MAX_PACKETS:
+        packets = packets[:MAX_PACKETS]
+
     by_id = {packet.packet_id: packet for packet in packets}
     visited: set[str] = set()
     clusters: list[dict[str, Any]] = []
+
+    # Pre-group by (pattern, target_surface) to avoid O(n²) inner loop
+    pattern_groups: dict[tuple[str, str], list[NormalizedPacket]] = {}
+    for packet in packets:
+        key = (packet.pattern, packet.target_surface)
+        pattern_groups.setdefault(key, []).append(packet)
 
     for packet in packets:
         if packet.packet_id in visited:
@@ -253,10 +264,10 @@ def _cluster_packets(packets: list[NormalizedPacket]) -> list[dict[str, Any]]:
                 related = by_id.get(related_id)
                 if related is not None and related.packet_id not in visited:
                     stack.append(related)
-            for candidate in packets:
-                if candidate.packet_id in visited:
-                    continue
-                if candidate.pattern == current.pattern and candidate.target_surface == current.target_surface:
+            # Use pre-grouped lookup instead of scanning all packets
+            group_key = (current.pattern, current.target_surface)
+            for candidate in pattern_groups.get(group_key, []):
+                if candidate.packet_id not in visited:
                     stack.append(candidate)
 
         members = [by_id[packet_id] for packet_id in member_ids]
