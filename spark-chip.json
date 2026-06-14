@@ -1,11 +1,14 @@
 {
-  "schema_version": "spark-chip.v1",
+  "schema_version": "spark-chip.v2",
   "io_protocol": "spark-hook-io.v1",
   "chip_name": "domain-chip-self-observer",
   "domain": "self-observer",
   "description": "External self-observer chip",
   "capabilities": [
-    "packets"
+    "packets",
+    "evaluate",
+    "suggest",
+    "watchtower"
   ],
   "commands": {
     "packets": [
@@ -13,6 +16,42 @@
       "-m",
       "src.domain_chip_self_observer",
       "packets"
+    ],
+    "evaluate": [
+      "python",
+      "-m",
+      "domain_chip_self_observer",
+      "evaluate"
+    ],
+    "suggest": [
+      "python",
+      "-m",
+      "domain_chip_self_observer",
+      "suggest"
+    ],
+    "watchtower": [
+      "python",
+      "-m",
+      "domain_chip_self_observer",
+      "watchtower"
     ]
-  }
+  },
+  "manifest_version": 2,
+  "version": "0.1.0",
+  "requires_runtime": {
+    "spark-intelligence-builder": ">=0.1.0"
+  },
+  "task_topics": [
+    "self",
+    "observer",
+    "domain",
+    "chip"
+  ],
+  "task_keywords": [
+    "external",
+    "self",
+    "observer",
+    "chip",
+    "domain"
+  ]
 }
